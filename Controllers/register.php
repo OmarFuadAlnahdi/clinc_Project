@@ -29,11 +29,11 @@ $REQpasswordSEC = "";
 
 if ($_SERVER['REQUEST_METHOD'] == "post" && $typerequest == "") {
 
-        if (isset($_POST['type_request']) == "register") {
+        if (isset($_POST['type_request']) == "register") 
             $typerequest = "register";
         //this will search for the form that was submited
-}
 
+}
 // to check if the user submited the registeration form ot another
 // form (just in case if we need to add more forms )
 if ($_SERVER['REQUEST_METHOD'] === 'post' && $typerequest == "register") {
@@ -47,35 +47,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'post' && $typerequest == "register") {
     //check the name string is it valid to use this name as person
     $email = $DV->email($REQemail);
     
-    // checking the email and returning 3 values inside an array.
+    // checking the email and return 3 values inside an array.
 
     $password = $DV->password($REQpassword);
-    $passwordSEC = $DV->password($REQpasswordSEC);
-
-    if ($name[0]) {
-        echo $name[2];
-    }
-    if ($email[0]) {
-        echo $email[2];
-    }
-    if ($password[0]) {
-        echo $password[2];
-    }
-    if ($passwordSEC[0]) {
-        echo $passwordSEC[2];
-    }
+    
 
     // these methods will return an object with two values (bool,name or a message);
-    $SamePass = Samepass($password,$passwordSEC);
+    
 
 
     
 
-    if ($Result) {
-        $RegisterErrors = "Email is exist!";
-    }
-
     
+
+    //so we can send to the view page the error type or the message it's up to you;
     if (!($name[0])) {
         if ($name[1] == "empty") {
             $RegisterErrors = "name is requred!";
@@ -91,6 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'post' && $typerequest == "register") {
             
         }
     }
+    
 
     if (!($email)[0]) {
 
@@ -111,24 +97,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'post' && $typerequest == "register") {
             $RegisterErrors = "you should fill the email text box first!";
         }
     }
+
+    if (!($name[0])) {
+        $Data_Validation_Passed = false;
+        header("Location:/register");
+    }
+
     if (!($email[0])) {
         $Data_Validation_Passed = false;
         header("Location:/register");
-
     }
 
-
-
-
-
-    if (!($SamePass && $Data_Validation_Passed)) {
-        $RegisterErrors = "inccorect password!"; 
+    if (!($password[0])) {
         $Data_Validation_Passed = false;
         header("Location:/register");
-
     }
 
-    elseif ($SamePass && $Data_Validation_Passed) {
+
+    elseif ($Data_Validation_Passed) {
         $user = [
         'name' => $name[2],
         'email' => $email,

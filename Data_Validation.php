@@ -1,4 +1,7 @@
 <?php
+require_once 'config.php';
+
+
 class DataValidation {
 
    
@@ -58,14 +61,38 @@ class DataValidation {
 
     }
   
-    private function HasAtSign($email){
+    private function hasASign($value,$sign){
         
-        for ($i=0; $i <strlen($email) ; $i++) { 
-            if ($email[$i] == '@') {
+        for ($i=0; $i < strlen($value) ; $i++) { 
+            for ($k=0; $k < strlen($sign); $k++) { 
+
+                if ($value[$i] == $sign[$k]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    //so we can find out if the password has at least one sign 
+
+    private function setLimits(&$value,$min,$max)
+    {   
+        return (strlen($value) < $max && strlen($value) > $min);
+        
+    }
+    private function hasCapitalLetters($value)
+    {
+            if (preg_match('/[A-Z]/',$value)) {
                 return true;
             }
 
-        }
+        return false;
+    }
+    private function hasSmallLetters($value)
+    {
+            if (preg_match('/[a-z]/',$value)) {
+                return true;
+            }
 
         return false;
     }
@@ -115,7 +142,7 @@ class DataValidation {
         if (empty($email)) {
             return $arrEmail;            
         }
-        if (!($this->HasAtSign($email))) {
+        if (!($this->hasASign($email,"@"))) {
             $arrEmail[1] = "Email";
             return $arrEmail;
         }
@@ -145,21 +172,55 @@ class DataValidation {
 
     }
 
-    private function setLimits($value)
-    {   
-        if (strlen($value) < 8) 
-            return "short";
-        
-        if (strlen($value) > 16) 
-            return "long";
-        
-        
-    }
+    
 
-    public function checkPassword($userPassword,&$errorMessage)
-    {
+    public function password($password) {
         
+        $passArray[0] = false;
+        $passArray[1] = "Empty";
+        $passArray[2] = "";
+
+
+        if (Empty($password)) {
+            $passArray[1] = "empty";
+            return $passArray;
+        }
+        if (!($this->setLimits($password,8,16))) {
+            $passArray[1] = "limits";
+            return $passArray;
+        }
+
+
+        if (!($this->hasASign($password,PASSWORD_FORMAT_LOCALY))) {
+            $passArray[1] = "sign";
+            return $passArray;
+
+        }
+        if (!($this->isNumber($password))) {
+            $passArray[1] = "number";
+            return $passArray;
+
+        }
+        if (!($this->hasCapitalLetters($password))) {
+            $passArray[1] = "Capital_let";
+            return $passArray;
+        }
+        if (!($this->hasSmallLetters($password))) {
+            $passArray[1] = "Small_let";
+            return $passArray;
+        }
         
+        $hashedpassword = password_hash($password,PASSWORD_ARGON2ID);
+        $passArray[2] = $hashedpassword;
+        $passArray[0] = true;
+       
+
+        return $passArray;
+
+
+
+        
+
     }
     
 

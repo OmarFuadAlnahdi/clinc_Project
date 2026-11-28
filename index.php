@@ -4,6 +4,7 @@ require 'functions.php';
 require 'router.php';
 require 'Data_Validation.php';
 require 'authin.php';
+require 'config.php';
 
 
 
@@ -22,19 +23,49 @@ $router = [
 
 $ProjectName = "Scoppa HIT";
 $name = "Home";
-
-
-
 $DV = new DataValidation();
 
-$Obj_email = $DV->email("");
+$test = $DV->password("");
 
-?>
-<h1><?=  $Obj_email[1];  ?></h1>
-<hr>
-<h1><?=  $Obj_email[2];  ?></h1>
 
-<?php
+if (!($test[0])) {
+    echo "Error!";
+    echo $test[1];
+}
+else{
+    echo "password is valid";
+}
+
+
+
+
+
+
+
+
+// $DV = new DataValidation();
+
+// $Obj_email = $DV->email("");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
